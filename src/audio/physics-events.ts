@@ -7,6 +7,14 @@ export type ExtendedDynamicsEvents = DynamicsEvents & {
   bob2QuadrantChange: boolean;
 };
 
+/** 0…3 aus absolutem θ₂ (0 = oben nach +π-Shift). Positives Modulo für negatives θ. */
+export function quadrantIndex(theta2: number): number {
+  const tau = Math.PI * 2;
+  let wrapped = (theta2 + Math.PI) % tau;
+  if (wrapped < 0) wrapped += tau;
+  return Math.min(3, Math.floor(wrapped / (Math.PI / 2)));
+}
+
 export class DynamicsEventTracker {
   private prevTotalSpeed = 0;
   private prevEnergy = 0;
@@ -37,7 +45,9 @@ export class DynamicsEventTracker {
     const approaching = bobDist < this.prevBobDist - 0.012;
     this.prevBobDist = bobDist;
 
-    const quadrant = Math.floor(((stepState.theta2 + Math.PI) % (Math.PI * 2)) / (Math.PI / 2));
+    // θ₂ läuft unbegrenzt (auch negativ). JS-`%` ist signed → positiv wrappen,
+    // sonst Quadranten −1…−4 und lange „Stille“, dann Sprünge.
+    const quadrant = quadrantIndex(stepState.theta2);
     const quadrantChange =
       this.prevBob2Quadrant >= 0 && quadrant !== this.prevBob2Quadrant;
     this.prevBob2Quadrant = quadrant;

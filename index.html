@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#1a1816" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <title>Doppelpendel</title>
     <style>
@@ -17,25 +17,28 @@
           "Segoe UI",
           system-ui,
           sans-serif;
-        --bg: #000000;
-        --bg-elevated: #1c1c1e;
-        --bg-secondary: #2c2c2e;
-        --bg-tertiary: #3a3a3c;
-        --glass: rgba(28, 28, 30, 0.78);
-        --glass-heavy: rgba(18, 18, 20, 0.92);
-        --separator: rgba(84, 84, 88, 0.45);
-        --hairline: rgba(255, 255, 255, 0.08);
-        --label-primary: rgba(255, 255, 255, 0.92);
-        --label-secondary: rgba(255, 255, 255, 0.55);
-        --label-tertiary: rgba(255, 255, 255, 0.28);
-        --accent-blue: #0a84ff;
-        --accent-blue-soft: rgba(10, 132, 255, 0.22);
-        --accent-pink: #ff375f;
-        --accent-pink-soft: rgba(255, 55, 95, 0.2);
-        --accent-violet: #bf5af2;
-        --accent-green: #30d158;
-        --accent-orange: #ff9f0a;
-        --accent-red: #ff453a;
+        /* NilsP Landing — warmes Studio */
+        --bg: #1a1816;
+        --bg-elevated: #211e1b;
+        --bg-secondary: #26211d;
+        --bg-tertiary: #2b1f18;
+        --glass: rgba(38, 33, 29, 0.88);
+        --glass-heavy: rgba(26, 24, 22, 0.94);
+        --separator: rgba(125, 139, 148, 0.28);
+        --hairline: rgba(242, 235, 227, 0.1);
+        --label-primary: #f2ebe3;
+        --label-secondary: #b5aaa0;
+        --label-tertiary: rgba(181, 170, 160, 0.55);
+        --accent-blue: #c48a4a;
+        --accent-blue-soft: rgba(196, 138, 74, 0.22);
+        --accent-pink: #e8d5c4;
+        --accent-pink-soft: rgba(232, 213, 196, 0.2);
+        --accent-violet: #7d8b94;
+        --accent-green: #8a9a7a;
+        --accent-orange: #c48a4a;
+        --accent-red: #b85c4a;
+        --cool: #7d8b94;
+        --cool-soft: rgba(125, 139, 148, 0.16);
         --radius-sm: 8px;
         --radius-md: 12px;
         --radius-lg: 18px;
@@ -43,10 +46,10 @@
         --radius-pill: 980px;
         --ease-out: cubic-bezier(0.25, 0.1, 0.25, 1);
         --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
-        --shadow-soft: 0 24px 80px rgba(0, 0, 0, 0.55);
-        --shadow-stage: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 40px 100px rgba(0, 0, 0, 0.65);
+        --shadow-soft: 0 24px 80px rgba(0, 0, 0, 0.45);
+        --shadow-stage: 0 0 0 1px rgba(242, 235, 227, 0.08), 0 40px 100px rgba(0, 0, 0, 0.55);
         --toolbar-height: 4.5rem;
-        --fader-accent: rgba(255, 255, 255, 0.42);
+        --fader-accent: rgba(196, 138, 74, 0.55);
       }
 
       *,
@@ -77,9 +80,9 @@
         color: var(--label-primary);
         background: var(--bg);
         background-image:
-          radial-gradient(ellipse 90% 60% at 50% -20%, rgba(10, 132, 255, 0.09), transparent 58%),
-          radial-gradient(ellipse 55% 40% at 100% 50%, rgba(191, 90, 242, 0.06), transparent),
-          radial-gradient(ellipse 50% 35% at 0% 80%, rgba(255, 55, 95, 0.05), transparent);
+          radial-gradient(ellipse 90% 60% at 50% -20%, rgba(196, 138, 74, 0.12), transparent 58%),
+          radial-gradient(ellipse 55% 40% at 100% 50%, rgba(125, 139, 148, 0.08), transparent),
+          radial-gradient(ellipse 50% 35% at 0% 80%, rgba(232, 213, 196, 0.05), transparent);
       }
 
       button,
@@ -104,8 +107,13 @@
         grid-row: 1;
         position: sticky;
         top: 0;
-        align-self: start;
+        align-self: stretch;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        height: 100dvh;
         max-height: 100vh;
+        max-height: 100dvh;
         overflow-y: auto;
         overflow-x: hidden;
         padding: 1.5rem 1.25rem 2rem;
@@ -146,7 +154,7 @@
         border-radius: 10px;
         display: grid;
         place-items: center;
-        background: linear-gradient(145deg, rgba(10, 132, 255, 0.28), rgba(191, 90, 242, 0.18));
+        background: linear-gradient(145deg, rgba(196, 138, 74, 0.35), rgba(125, 139, 148, 0.2));
         border: 1px solid rgba(255, 255, 255, 0.1);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       }
@@ -176,6 +184,12 @@
         display: flex;
         flex-direction: column;
         gap: 0.65rem;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .controls > .section-record {
+        margin-top: auto;
       }
 
       .bank-picker {
@@ -223,10 +237,10 @@
       }
 
       .bank-chip.active {
-        border-color: rgba(10, 132, 255, 0.45);
-        background: rgba(10, 132, 255, 0.12);
-        color: #9ecfff;
-        box-shadow: 0 0 0 1px rgba(10, 132, 255, 0.15);
+        border-color: rgba(196, 138, 74, 0.55);
+        background: rgba(196, 138, 74, 0.16);
+        color: #f2ebe3;
+        box-shadow: 0 0 0 1px rgba(196, 138, 74, 0.2);
       }
 
       .bundle-description {
@@ -238,6 +252,70 @@
 
       .bank-picker[hidden] {
         display: none;
+      }
+
+      #bundlePicker {
+        gap: 0.55rem;
+      }
+
+      .bundle-details {
+        border: 1px solid var(--hairline);
+        border-radius: var(--radius-md);
+        background: var(--glass);
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .bundle-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.7rem 0.85rem;
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+      }
+
+      .bundle-summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .bundle-summary::after {
+        content: "";
+        width: 0.45rem;
+        height: 0.45rem;
+        border-right: 1.5px solid var(--label-tertiary);
+        border-bottom: 1.5px solid var(--label-tertiary);
+        transform: rotate(45deg);
+        transition: transform 0.2s var(--ease-out);
+        flex-shrink: 0;
+      }
+
+      .bundle-details[open] .bundle-summary::after {
+        transform: rotate(-135deg);
+      }
+
+      .bundle-summary .bank-picker-label {
+        margin: 0;
+      }
+
+      .bundle-summary-value {
+        flex: 1;
+        text-align: right;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--accent-blue);
+        letter-spacing: -0.01em;
+      }
+
+      .bundle-details-body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        padding: 0 0.85rem 0.85rem;
+        border-top: 1px solid var(--hairline);
+        padding-top: 0.65rem;
       }
 
       .section {
@@ -279,6 +357,15 @@
         align-items: center;
         gap: 0.55rem;
         min-width: 0;
+        flex: 1;
+      }
+
+      .section-value {
+        flex-shrink: 0;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--accent-blue);
+        letter-spacing: -0.01em;
       }
 
       .section-glyph {
@@ -321,7 +408,14 @@
       }
 
       .section-static {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
         padding: 0.85rem 1rem 1rem;
+      }
+
+      .section-static.section-record {
+        display: block;
       }
 
       .section-static .section-title-wrap {
@@ -422,7 +516,7 @@
       .fader-input:focus-visible::-webkit-slider-thumb {
         box-shadow:
           0 1px 6px rgba(0, 0, 0, 0.45),
-          0 0 0 4px rgba(10, 132, 255, 0.28);
+          0 0 0 4px rgba(196, 138, 74, 0.28);
       }
 
       .fader-input::-webkit-slider-runnable-track {
@@ -481,7 +575,7 @@
       }
 
       .fader.blue .fader-head label {
-        color: rgba(100, 180, 255, 0.95);
+        color: #d4a05a;
       }
 
       .fader.pink {
@@ -489,7 +583,7 @@
       }
 
       .fader.pink .fader-head label {
-        color: rgba(255, 120, 150, 0.95);
+        color: #e8d5c4;
       }
 
       .fader.speed {
@@ -497,8 +591,8 @@
       }
 
       .section-record {
-        border-color: rgba(255, 55, 95, 0.14);
-        background: linear-gradient(165deg, rgba(255, 55, 95, 0.06), rgba(28, 28, 30, 0.78));
+        border-color: rgba(196, 138, 74, 0.22);
+        background: linear-gradient(165deg, rgba(196, 138, 74, 0.08), rgba(38, 33, 29, 0.88));
       }
 
       .record-hint {
@@ -544,7 +638,7 @@
 
       #downloads a:hover {
         background: var(--accent-blue-soft);
-        border-color: rgba(10, 132, 255, 0.35);
+        border-color: rgba(196, 138, 74, 0.4);
         transform: translateY(-1px);
       }
 
@@ -574,7 +668,7 @@
         flex-wrap: wrap;
         padding: 0.85rem 1.5rem;
         border-bottom: 1px solid var(--hairline);
-        background: rgba(0, 0, 0, 0.72);
+        background: rgba(26, 24, 22, 0.88);
         backdrop-filter: blur(28px) saturate(150%);
         -webkit-backdrop-filter: blur(28px) saturate(150%);
         animation: rise-in 0.5s var(--ease-out) both;
@@ -634,14 +728,14 @@
       .btn-primary {
         padding: 0.55rem 1.35rem;
         background: var(--accent-blue);
-        color: #ffffff;
-        border-color: rgba(255, 255, 255, 0.12);
-        box-shadow: 0 4px 20px rgba(10, 132, 255, 0.35);
+        color: #1a1816;
+        border-color: rgba(196, 138, 74, 0.55);
+        box-shadow: 0 4px 20px rgba(196, 138, 74, 0.28);
       }
 
       .btn-primary:hover:not(:disabled) {
-        background: #2990ff;
-        box-shadow: 0 6px 24px rgba(10, 132, 255, 0.45);
+        background: #d4a05a;
+        box-shadow: 0 6px 24px rgba(196, 138, 74, 0.38);
       }
 
       .btn-ghost {
@@ -709,20 +803,20 @@
       }
 
       .status-badge[data-state="active"] {
-        border-color: rgba(48, 209, 88, 0.25);
-        background: rgba(48, 209, 88, 0.08);
-        color: rgba(180, 255, 200, 0.9);
+        border-color: rgba(138, 154, 122, 0.35);
+        background: rgba(138, 154, 122, 0.12);
+        color: #d4e0c8;
       }
 
       .status-badge[data-state="active"] .status-dot {
         background: var(--accent-green);
-        box-shadow: 0 0 8px rgba(48, 209, 88, 0.55);
+        box-shadow: 0 0 8px rgba(138, 154, 122, 0.45);
       }
 
       .status-badge[data-state="paused"] {
-        border-color: rgba(255, 159, 10, 0.25);
-        background: rgba(255, 159, 10, 0.08);
-        color: rgba(255, 210, 130, 0.95);
+        border-color: rgba(196, 138, 74, 0.35);
+        background: rgba(196, 138, 74, 0.12);
+        color: #e8d5c4;
       }
 
       .status-badge[data-state="paused"] .status-dot {
@@ -731,9 +825,9 @@
 
       .status-badge[data-state="recording"],
       .status-badge[data-state="processing"] {
-        border-color: rgba(255, 69, 58, 0.28);
-        background: rgba(255, 69, 58, 0.1);
-        color: rgba(255, 180, 176, 0.95);
+        border-color: rgba(184, 92, 74, 0.35);
+        background: rgba(184, 92, 74, 0.12);
+        color: #f0c8c0;
       }
 
       .status-badge[data-state="recording"] .status-dot,
@@ -783,9 +877,9 @@
         inset: -24%;
         background: radial-gradient(
           circle at 50% 50%,
-          rgba(191, 90, 242, 0.16) 0%,
-          rgba(10, 132, 255, 0.09) 38%,
-          rgba(255, 55, 95, 0.06) 56%,
+          rgba(196, 138, 74, 0.18) 0%,
+          rgba(125, 139, 148, 0.1) 38%,
+          rgba(232, 213, 196, 0.06) 56%,
           transparent 72%
         );
         filter: blur(34px);
@@ -797,8 +891,8 @@
         background: radial-gradient(
           circle,
           transparent 58%,
-          rgba(191, 90, 242, 0.22) 74%,
-          rgba(10, 132, 255, 0.14) 86%,
+          rgba(196, 138, 74, 0.2) 74%,
+          rgba(125, 139, 148, 0.12) 86%,
           transparent 100%
         );
         filter: blur(10px);
@@ -815,15 +909,15 @@
         touch-action: pan-y;
         background: linear-gradient(
           145deg,
-          rgba(255, 255, 255, 0.14),
-          rgba(255, 255, 255, 0.03) 40%,
-          rgba(255, 255, 255, 0.08)
+          rgba(242, 235, 227, 0.14),
+          rgba(196, 138, 74, 0.06) 40%,
+          rgba(242, 235, 227, 0.08)
         );
         box-shadow:
-          0 0 0 1px rgba(255, 255, 255, 0.07),
-          0 0 28px rgba(191, 90, 242, 0.18),
-          0 0 56px rgba(10, 132, 255, 0.12),
-          0 0 88px rgba(255, 55, 95, 0.08);
+          0 0 0 1px rgba(242, 235, 227, 0.1),
+          0 0 28px rgba(196, 138, 74, 0.2),
+          0 0 56px rgba(125, 139, 148, 0.12),
+          0 0 88px rgba(232, 213, 196, 0.08);
         animation: ring-glow 8s ease-in-out infinite;
       }
 
@@ -835,11 +929,11 @@
         background: conic-gradient(
           from 0deg,
           transparent 0deg,
-          rgba(10, 132, 255, 0.55) 70deg,
-          rgba(191, 90, 242, 0.45) 140deg,
-          rgba(255, 75, 120, 0.5) 210deg,
-          rgba(191, 90, 242, 0.4) 280deg,
-          rgba(10, 132, 255, 0.5) 330deg,
+          rgba(196, 138, 74, 0.55) 70deg,
+          rgba(125, 139, 148, 0.4) 140deg,
+          rgba(232, 213, 196, 0.5) 210deg,
+          rgba(125, 139, 148, 0.35) 280deg,
+          rgba(196, 138, 74, 0.5) 330deg,
           transparent 360deg
         );
         opacity: 0.42;
@@ -867,9 +961,14 @@
         height: 100%;
         display: block;
         border-radius: 50%;
-        pointer-events: none;
-        touch-action: pan-y;
-        background: radial-gradient(circle at 50% 42%, #141416 0%, #000000 72%);
+        pointer-events: auto;
+        touch-action: none;
+        cursor: grab;
+        background: radial-gradient(circle at 50% 42%, #211e1b 0%, #1a1816 72%);
+      }
+
+      #simCanvas:active {
+        cursor: grabbing;
       }
 
       @keyframes aura-breathe {
@@ -888,17 +987,17 @@
         0%,
         100% {
           box-shadow:
-            0 0 0 1px rgba(255, 255, 255, 0.07),
-            0 0 28px rgba(191, 90, 242, 0.16),
-            0 0 56px rgba(10, 132, 255, 0.1),
-            0 0 88px rgba(255, 55, 95, 0.07);
+            0 0 0 1px rgba(242, 235, 227, 0.08),
+            0 0 28px rgba(196, 138, 74, 0.16),
+            0 0 56px rgba(125, 139, 148, 0.1),
+            0 0 88px rgba(232, 213, 196, 0.07);
         }
         50% {
           box-shadow:
-            0 0 0 1px rgba(255, 255, 255, 0.09),
-            0 0 36px rgba(191, 90, 242, 0.24),
-            0 0 68px rgba(10, 132, 255, 0.16),
-            0 0 104px rgba(255, 55, 95, 0.11);
+            0 0 0 1px rgba(242, 235, 227, 0.12),
+            0 0 36px rgba(196, 138, 74, 0.24),
+            0 0 68px rgba(125, 139, 148, 0.14),
+            0 0 104px rgba(232, 213, 196, 0.1);
         }
       }
 
@@ -960,6 +1059,7 @@
         .sidebar {
           order: 2;
           position: static;
+          height: auto;
           max-height: none;
           width: 100%;
           border-right: none;
@@ -967,6 +1067,10 @@
           backdrop-filter: none;
           -webkit-backdrop-filter: none;
           background: #121214;
+        }
+
+        .controls > .section-record {
+          margin-top: 0;
         }
 
         .stage-inner {
@@ -1045,18 +1149,48 @@
 
         <nav class="controls" aria-label="Steuerung">
           <div class="section section-static">
-            <div class="bundle-picker bank-picker">
-              <p class="bank-picker-label">Audio-Bundle</p>
-              <div class="bank-chips" id="audioBundles"></div>
-              <p class="bundle-description" id="bundleDescription"></p>
-            </div>
-            <div class="bank-picker" id="soundBankSection">
-              <p class="bank-picker-label">Soundbank</p>
-              <div class="bank-chips" id="soundBanks"></div>
+            <div class="bundle-picker bank-picker" id="bundlePicker">
+              <details class="bundle-details" id="bundleDetails">
+                <summary class="bundle-summary">
+                  <span class="bank-picker-label">Audio-Bundle</span>
+                  <span class="bundle-summary-value" id="bundleSummaryLabel">Original</span>
+                </summary>
+                <div class="bundle-details-body">
+                  <div class="bank-chips" id="audioBundles" role="listbox" aria-label="Audio-Bundle wählen"></div>
+                </div>
+              </details>
+              <p class="bundle-description" id="bundleDescription">
+                Gemischte Stimmen (Pluck, FM, Marimba …), Click und Flugkugel-Drums an Events.
+              </p>
             </div>
           </div>
 
-          <details class="section" open>
+          <details class="section" id="timeScaleSection">
+            <summary class="section-head">
+              <span class="section-title-wrap">
+                <span class="section-glyph" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                    <path d="M3 8 H13" stroke-linecap="round" />
+                    <path d="M8 3 V13" stroke-linecap="round" />
+                    <circle cx="8" cy="8" r="5.5" />
+                  </svg>
+                </span>
+                <span class="section-title">Simulationsgeschwindigkeit</span>
+              </span>
+              <span class="section-value" id="timeScaleSummaryLabel">1×</span>
+              <svg class="section-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M4 6 L8 10 L12 6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </summary>
+            <div class="section-body">
+              <div class="bank-chips" id="timeScaleChips"></div>
+              <p class="bundle-description">
+                Skaliert die Physik. Audio folgt den Events, MIDI der Simulationszeit.
+              </p>
+            </div>
+          </details>
+
+          <details class="section">
             <summary class="section-head">
               <span class="section-title-wrap">
                 <span class="section-glyph" aria-hidden="true">
@@ -1093,7 +1227,7 @@
             </div>
           </details>
 
-          <details class="section" id="mixer" open>
+          <details class="section" id="mixer">
             <summary class="section-head">
               <span class="section-title-wrap">
                 <span class="section-glyph" aria-hidden="true">
@@ -1112,7 +1246,7 @@
               <div class="fader-bank">
                 <div class="fader blue">
                   <div class="fader-head">
-                    <label for="mixMelodyBlue">Melodie blau</label>
+                    <label for="mixMelodyBlue">Melodie Bronze</label>
                     <span class="fader-readout" data-mixer-value="melodyBlue">70</span>
                   </div>
                   <div class="fader-track-wrap">
@@ -1129,7 +1263,7 @@
                 </div>
                 <div class="fader pink">
                   <div class="fader-head">
-                    <label for="mixMelodyPink">Melodie rosa</label>
+                    <label for="mixMelodyPink">Melodie Cream</label>
                     <span class="fader-readout" data-mixer-value="melodyPink">70</span>
                   </div>
                   <div class="fader-track-wrap">
@@ -1258,7 +1392,7 @@
               <div class="fader-bank">
                 <div class="fader blue">
                   <div class="fader-head">
-                    <label for="delayMelodyBlue">Melodie blau</label>
+                    <label for="delayMelodyBlue">Melodie Bronze</label>
                     <span class="fader-readout" data-delay-value="melodyBlue">0</span>
                   </div>
                   <div class="fader-track-wrap">
@@ -1275,7 +1409,7 @@
                 </div>
                 <div class="fader pink">
                   <div class="fader-head">
-                    <label for="delayMelodyPink">Melodie rosa</label>
+                    <label for="delayMelodyPink">Melodie Cream</label>
                     <span class="fader-readout" data-delay-value="melodyPink">0</span>
                   </div>
                   <div class="fader-track-wrap">
@@ -1409,6 +1543,6 @@
       </main>
     </div>
 
-    <script type="module" src="./dist/main.js?v=midi1"></script>
+    <script type="module" src="./dist/main.js?v=drag2"></script>
   </body>
 </html>

@@ -1,7 +1,7 @@
 export const SOUND_BANK_LABELS = {
-    techno: "Classic Techno",
-    ambient: "Ambient Drone",
-    glitch: "Glitch & Cyberpunk",
+    techno: "Techno",
+    ambient: "Ambient Pads",
+    glitch: "Glitch",
     original: "Original",
 };
 export const SOUND_BANK_ORDER = ["techno", "ambient", "glitch", "original"];

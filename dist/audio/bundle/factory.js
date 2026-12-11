@@ -4,8 +4,12 @@ import { createExtendedBundle } from "./extended.js";
 import { createGenerativeBundle } from "./generative.js";
 import { createGranularBundle } from "./granular.js";
 import { createPolyphonicBundle } from "./polyphonic.js";
+import { isBankBundleId } from "./types.js";
 export function createAudioBundle(id, mixer, options = {}) {
     const ctx = { mixer, options };
+    if (isBankBundleId(id)) {
+        return createClassicBundle({ mixer, options: { soundBankId: id } });
+    }
     switch (id) {
         case "generative":
             return createGenerativeBundle(ctx);
@@ -17,8 +21,7 @@ export function createAudioBundle(id, mixer, options = {}) {
             return createGranularBundle(ctx);
         case "polyphonic":
             return createPolyphonicBundle(ctx);
-        case "classic":
         default:
-            return createClassicBundle(ctx);
+            return createClassicBundle({ mixer, options: { soundBankId: "original" } });
     }
 }

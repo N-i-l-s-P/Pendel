@@ -94,7 +94,7 @@ class AmbientBallVoice {
 export function createAmbientSoundBank(outputs) {
     return {
         id: "ambient",
-        label: "Ambient Drone",
+        label: "Ambient Pads",
         pendulum: new AmbientPendulumVoice(outputs),
         ball: new AmbientBallVoice(outputs),
         applyMixerPresets(mixer) {

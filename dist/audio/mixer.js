@@ -24,8 +24,11 @@ const DELAY_TIMES = {
 };
 export class AudioMixer {
     constructor() {
+        // Fängt Clipping/NaN-Spikes ab, damit ein Bundle den gesamten Context nicht killt.
+        this.limiter = new Tone.Limiter(-1.5);
+        this.limiter.toDestination();
         this.reverb = new Tone.Reverb({ decay: 2.2, preDelay: 0.015, wet: 0 });
-        this.reverb.toDestination();
+        this.reverb.connect(this.limiter);
         void this.reverb.generate();
         this.gains = {};
         this.delays = {};

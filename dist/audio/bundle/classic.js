@@ -1,10 +1,10 @@
 import { createSoundBank } from "../factory.js";
+import { SOUND_BANK_LABELS } from "../types.js";
+import { AUDIO_BUNDLE_DESCRIPTIONS, isBankBundleId } from "./types.js";
+/** Event-basiertes Bundle mit fester Soundbank (früher Classic + Soundbank-Wahl). */
 export class ClassicBundle {
-    constructor(ctx) {
+    constructor(ctx, bankId) {
         this.ctx = ctx;
-        this.id = "classic";
-        this.label = "Classic";
-        this.description = "Event-basiert wie bisher — 4 Soundbanks, Crossings & Flugkugel-Drums.";
         this.lastMelodyBob1Time = 0;
         this.lastMelodyBob2Time = 0;
         this.lastClickBob1 = 0;
@@ -15,20 +15,11 @@ export class ClassicBundle {
         this.clickCooldown = 0.04;
         this.melodyCooldown = 0.14;
         this.pairWindow = 0.25;
-        const bankId = ctx.options.soundBankId ?? "original";
+        this.id = bankId;
+        this.label = SOUND_BANK_LABELS[bankId];
+        this.description = AUDIO_BUNDLE_DESCRIPTIONS[bankId];
         this.bank = createSoundBank(bankId, ctx.mixer);
         this.bank.applyMixerPresets?.(ctx.mixer);
-    }
-    getSoundBankId() {
-        return this.bank.id;
-    }
-    setSoundBank(id) {
-        if (id === this.bank.id)
-            return;
-        this.bank.dispose();
-        this.bank = createSoundBank(id, this.ctx.mixer);
-        this.bank.applyMixerPresets?.(this.ctx.mixer);
-        this.resetTriggerState();
     }
     applyUiPresets(_target) {
         this.bank.applyMixerPresets?.(this.ctx.mixer);
@@ -96,5 +87,7 @@ export class ClassicBundle {
     }
 }
 export function createClassicBundle(ctx) {
-    return new ClassicBundle(ctx);
+    const bankId = ctx.options.soundBankId;
+    const resolved = isBankBundleId(bankId ?? "") ? bankId : "original";
+    return new ClassicBundle(ctx, resolved);
 }

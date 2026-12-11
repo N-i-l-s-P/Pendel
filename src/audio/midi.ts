@@ -162,8 +162,9 @@ export class CueCapture {
   private readonly clickCooldown = 0.04;
   private readonly pairWindow = 0.25;
 
-  start(now: number): void {
-    this.t0 = now;
+  /** @param simTimeSec — akkumulierte Simulationszeit (nicht Wanduhr). */
+  start(simTimeSec: number): void {
+    this.t0 = simTimeSec;
     this.active = true;
     this.notes = [];
     this.lastMelodyBlue = -Infinity;
@@ -181,16 +182,16 @@ export class CueCapture {
     return this.active;
   }
 
-  ingestDynamics(now: number, events: ExtendedDynamicsEvents, snap: SimulationSnapshot): void {
+  ingestDynamics(simTimeSec: number, events: ExtendedDynamicsEvents, snap: SimulationSnapshot): void {
     if (!this.active) return;
-    const t = Math.max(0, now - this.t0);
+    const t = Math.max(0, simTimeSec - this.t0);
     const vel = velocityFromSpeed(snap.totalSpeed);
     const dur = melodyDuration(snap.totalSpeed);
 
-    if (events.bob1Cross) this.bob1CrossAt = now;
-    if (events.omega1Flip) this.bob1FlipAt = now;
+    if (events.bob1Cross) this.bob1CrossAt = simTimeSec;
+    if (events.omega1Flip) this.bob1FlipAt = simTimeSec;
 
-    if (events.bob1Cross && now - this.lastMelodyBlue > this.melodyCooldown) {
+    if (events.bob1Cross && simTimeSec - this.lastMelodyBlue > this.melodyCooldown) {
       this.notes.push({
         timeSec: t,
         durationSec: dur,
@@ -199,10 +200,10 @@ export class CueCapture {
         velocity: vel,
         program: 0,
       });
-      this.lastMelodyBlue = now;
+      this.lastMelodyBlue = simTimeSec;
     }
 
-    if (this.pairedClick(now) && now - this.lastClick > this.clickCooldown) {
+    if (this.pairedClick(simTimeSec) && simTimeSec - this.lastClick > this.clickCooldown) {
       this.notes.push({
         timeSec: t,
         durationSec: 0.06,
@@ -210,12 +211,12 @@ export class CueCapture {
         channel: 9,
         velocity: Math.min(100, vel),
       });
-      this.lastClick = now;
+      this.lastClick = simTimeSec;
       this.bob1CrossAt = -1;
       this.bob1FlipAt = -1;
     }
 
-    if (events.bob2Cross && now - this.lastMelodyPink > this.melodyCooldown) {
+    if (events.bob2Cross && simTimeSec - this.lastMelodyPink > this.melodyCooldown) {
       this.notes.push({
         timeSec: t,
         durationSec: dur,
@@ -224,13 +225,13 @@ export class CueCapture {
         velocity: vel,
         program: 48,
       });
-      this.lastMelodyPink = now;
+      this.lastMelodyPink = simTimeSec;
     }
   }
 
-  ingestBall(now: number, events: BallCollisionEvents, snap: SimulationSnapshot): void {
+  ingestBall(simTimeSec: number, events: BallCollisionEvents, snap: SimulationSnapshot): void {
     if (!this.active) return;
-    const t = Math.max(0, now - this.t0);
+    const t = Math.max(0, simTimeSec - this.t0);
     const vel = velocityFromSpeed(snap.ballSpeed / 80);
     if (events.wallHit) {
       this.notes.push({ timeSec: t, durationSec: 0.08, midi: 36, channel: 9, velocity: vel });
@@ -248,9 +249,12 @@ export class CueCapture {
     return encodeMidi(this.notes);
   }
 
-  private pairedClick(now: number): boolean {
+  private pairedClick(simTimeSec: number): boolean {
     if (this.bob1CrossAt < 0 || this.bob1FlipAt < 0) return false;
-    if (now - this.bob1CrossAt > this.pairWindow || now - this.bob1FlipAt > this.pairWindow) {
+    if (
+      simTimeSec - this.bob1CrossAt > this.pairWindow ||
+      simTimeSec - this.bob1FlipAt > this.pairWindow
+    ) {
       return false;
     }
     return Math.abs(this.bob1CrossAt - this.bob1FlipAt) <= this.pairWindow;

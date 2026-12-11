@@ -148,7 +148,7 @@ class TechnoBallVoice implements BallVoice {
 export function createTechnoSoundBank(outputs: MixerOutputs): SoundBank {
   return {
     id: "techno",
-    label: "Classic Techno",
+    label: "Techno",
     pendulum: new TechnoPendulumVoice(outputs),
     ball: new TechnoBallVoice(outputs),
     dispose() {

@@ -3,51 +3,51 @@ import { makePluckVoice, ScaleMelodyPlayer } from "../scale-melody-player.js";
 import type { BallVoice, MixerOutputs, PendulumVoice, SoundBank } from "../types.js";
 import { disposeToneNodes } from "../types.js";
 
+/**
+ * Glitch-Klang ohne Graph-Killer:
+ * Hohe Chebyshev-Orders / extremes BitCrushing können NaNs erzeugen —
+ * dann bleibt der gesamte AudioContext (inkl. Shared-Mixer) stumm.
+ */
 class GlitchPendulumVoice implements PendulumVoice {
   private readonly blue: ScaleMelodyPlayer;
   private readonly pink: ScaleMelodyPlayer;
   private readonly clickNoise: any;
+  private readonly fxNodes: Array<{ dispose(): void }> = [];
 
   constructor(outputs: MixerOutputs) {
+    const blueCrush = new Tone.BitCrusher(6);
+    const blueGain = new Tone.Gain(0.7);
+    blueCrush.connect(blueGain);
+    blueGain.connect(outputs.melodyBlue);
+    this.fxNodes.push(blueCrush, blueGain);
+
+    const pinkCrush = new Tone.BitCrusher(5);
+    const pinkGain = new Tone.Gain(0.65);
+    pinkCrush.connect(pinkGain);
+    pinkGain.connect(outputs.melodyPink);
+    this.fxNodes.push(pinkCrush, pinkGain);
+
     const blueNodes: any[] = [];
     const pinkNodes: any[] = [];
-
-    const blueCrush = new Tone.BitCrusher(4);
-    blueCrush.connect(outputs.melodyBlue);
-    blueNodes.push(blueCrush);
-
-    const pinkCrush = new Tone.BitCrusher(3);
-    pinkCrush.connect(outputs.melodyPink);
-    pinkNodes.push(pinkCrush);
-
-    const blueCheby = new Tone.Chebyshev(40);
-    blueCheby.connect(blueCrush);
-    blueNodes.push(blueCheby);
-
-    const pinkCheby = new Tone.Chebyshev(30);
-    pinkCheby.connect(pinkCrush);
-    pinkNodes.push(pinkCheby);
 
     this.blue = new ScaleMelodyPlayer(
       GLITCH_SCALE,
       [
         makePluckVoice(
-          outputs.melodyBlue,
-          { attackNoise: 1.2, dampening: 8000, resonance: 0.98 },
-          0.5,
+          blueCrush,
+          { attackNoise: 0.8, dampening: 5000, resonance: 0.85 },
+          0.55,
           blueNodes,
-          blueCheby,
         ),
         makePluckVoice(
-          outputs.melodyBlue,
-          { attackNoise: 0.6, dampening: 12000, resonance: 0.92 },
-          0.5,
-          blueNodes,
           blueCrush,
+          { attackNoise: 0.4, dampening: 7000, resonance: 0.8 },
+          0.45,
+          blueNodes,
         ),
       ],
-      [0.03, 0.12],
-      [0.4, 0.85],
+      [0.04, 0.14],
+      [0.28, 0.55],
     );
     for (const n of blueNodes) this.blue.registerNode(n);
 
@@ -55,21 +55,21 @@ class GlitchPendulumVoice implements PendulumVoice {
       GLITCH_SCALE,
       [
         makePluckVoice(
-          outputs.melodyPink,
-          { attackNoise: 1, dampening: 6000, resonance: 0.96 },
+          pinkCrush,
+          { attackNoise: 0.7, dampening: 4500, resonance: 0.82 },
           1,
           pinkNodes,
-          pinkCheby,
         ),
       ],
-      [0.04, 0.15],
-      [0.35, 0.78],
+      [0.05, 0.16],
+      [0.25, 0.5],
     );
     for (const n of pinkNodes) this.pink.registerNode(n);
 
     this.clickNoise = new Tone.NoiseSynth({
       noise: { type: "brown" },
       envelope: { attack: 0.001, decay: 0.012, sustain: 0, release: 0.008 },
+      volume: -8,
     }).connect(outputs.click);
   }
 
@@ -82,7 +82,7 @@ class GlitchPendulumVoice implements PendulumVoice {
   }
 
   playClick(now: number): void {
-    this.clickNoise.triggerAttackRelease(0.01, now, 0.45);
+    this.clickNoise.triggerAttackRelease(0.01, now, 0.35);
   }
 
   reset(): void {
@@ -93,7 +93,7 @@ class GlitchPendulumVoice implements PendulumVoice {
   dispose(): void {
     this.blue.dispose();
     this.pink.dispose();
-    this.clickNoise.dispose();
+    disposeToneNodes([this.clickNoise, ...this.fxNodes]);
   }
 }
 
@@ -105,43 +105,46 @@ class GlitchBallVoice implements BallVoice {
   private readonly hiHat: any;
 
   constructor(outputs: MixerOutputs) {
-    this.kickDistort = new Tone.Distortion(0.55);
+    this.kickDistort = new Tone.Distortion(0.22);
     this.kickDistort.connect(outputs.kick);
 
     this.kick = new Tone.MembraneSynth({
       pitchDecay: 0.04,
-      octaves: 6,
-      oscillator: { type: "square" },
+      octaves: 4,
+      oscillator: { type: "sine" },
       envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.1 },
+      volume: -4,
     }).connect(this.kickDistort);
 
-    this.snareDistort = new Tone.Distortion(0.4);
+    this.snareDistort = new Tone.Distortion(0.18);
     this.snareDistort.connect(outputs.snare);
     this.snare = new Tone.NoiseSynth({
       noise: { type: "white" },
       envelope: { attack: 0.001, decay: 0.1, sustain: 0, release: 0.05 },
+      volume: -6,
     }).connect(this.snareDistort);
 
     this.hiHat = new Tone.MetalSynth({
-      frequency: 620,
-      envelope: { attack: 0.001, decay: 0.025, release: 0.008 },
-      harmonicity: 8,
-      modulationIndex: 48,
-      resonance: 8000,
-      octaves: 1.5,
+      frequency: 480,
+      envelope: { attack: 0.001, decay: 0.03, release: 0.01 },
+      harmonicity: 5.5,
+      modulationIndex: 24,
+      resonance: 4000,
+      octaves: 1.2,
+      volume: -10,
     }).connect(outputs.hiHat);
   }
 
   playKick(now: number): void {
-    this.kick.triggerAttackRelease("C1", 0.08, now, 0.9);
+    this.kick.triggerAttackRelease("C1", 0.08, now, 0.7);
   }
 
   playSnare(now: number): void {
-    this.snare.triggerAttackRelease(0.06, now, 0.65);
+    this.snare.triggerAttackRelease(0.06, now, 0.5);
   }
 
   playHiHat(now: number): void {
-    this.hiHat.triggerAttackRelease(720, 0.025, now, 0.7);
+    this.hiHat.triggerAttackRelease(520, 0.03, now, 0.45);
   }
 
   dispose(): void {
@@ -152,7 +155,7 @@ class GlitchBallVoice implements BallVoice {
 export function createGlitchSoundBank(outputs: MixerOutputs): SoundBank {
   return {
     id: "glitch",
-    label: "Glitch & Cyberpunk",
+    label: "Glitch",
     pendulum: new GlitchPendulumVoice(outputs),
     ball: new GlitchBallVoice(outputs),
     dispose() {

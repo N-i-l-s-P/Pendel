@@ -1,5 +1,4 @@
 import { AUDIO_BUNDLE_DESCRIPTIONS, AUDIO_BUNDLE_LABELS, AUDIO_BUNDLE_ORDER } from "./bundle/types.js";
-import { SOUND_BANK_LABELS, SOUND_BANK_ORDER } from "./types.js";
 export function updateFaderVisual(input, readout, text) {
     const min = Number(input.min);
     const max = Number(input.max);
@@ -54,33 +53,6 @@ export class EffectsController {
         });
     }
 }
-export class SoundBankController {
-    constructor(onSelect, root, initialId) {
-        this.onSelect = onSelect;
-        root.querySelectorAll("[data-sound-bank]").forEach((button) => {
-            const id = button.dataset.soundBank;
-            button.textContent = SOUND_BANK_LABELS[id] ?? id;
-            button.classList.toggle("active", id === initialId);
-            button.addEventListener("click", () => {
-                root.querySelectorAll("[data-sound-bank]").forEach((b) => {
-                    b.classList.toggle("active", b === button);
-                });
-                this.onSelect(id);
-            });
-        });
-    }
-    static renderButtons(container) {
-        container.innerHTML = "";
-        for (const id of SOUND_BANK_ORDER) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "bank-chip";
-            button.dataset.soundBank = id;
-            button.textContent = SOUND_BANK_LABELS[id];
-            container.appendChild(button);
-        }
-    }
-}
 function syncFaderInput(input, percent) {
     if (!input)
         return;
@@ -88,21 +60,27 @@ function syncFaderInput(input, percent) {
     updateFaderVisual(input, faderReadout(input), String(percent));
 }
 export class BundleController {
-    constructor(onSelect, bundleRoot, descriptionEl, initialId) {
+    constructor(onSelect, chipsRoot, descriptionEl, initialId, summaryLabel = null, details = null) {
         this.onSelect = onSelect;
-        this.bundleRoot = bundleRoot;
-        this.updateDescription(descriptionEl, initialId);
-        this.bundleRoot.querySelectorAll("[data-audio-bundle]").forEach((button) => {
+        this.chipsRoot = chipsRoot;
+        this.descriptionEl = descriptionEl;
+        this.summaryLabel = summaryLabel;
+        this.details = details;
+        BundleController.renderButtons(chipsRoot);
+        this.applySelection(initialId, false);
+        chipsRoot.addEventListener("click", (ev) => {
+            const target = ev.target;
+            if (!(target instanceof Element))
+                return;
+            const button = target.closest("[data-audio-bundle]");
+            if (!button || !chipsRoot.contains(button))
+                return;
             const id = button.dataset.audioBundle;
-            button.textContent = AUDIO_BUNDLE_LABELS[id] ?? id;
-            button.classList.toggle("active", id === initialId);
-            button.addEventListener("click", () => {
-                this.bundleRoot.querySelectorAll("[data-audio-bundle]").forEach((b) => {
-                    b.classList.toggle("active", b === button);
-                });
-                this.updateDescription(descriptionEl, id);
-                this.onSelect(id);
-            });
+            if (!id || !(id in AUDIO_BUNDLE_LABELS))
+                return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.applySelection(id, true);
         });
     }
     static renderButtons(container) {
@@ -112,13 +90,35 @@ export class BundleController {
             button.type = "button";
             button.className = "bank-chip";
             button.dataset.audioBundle = id;
+            button.setAttribute("role", "option");
             button.textContent = AUDIO_BUNDLE_LABELS[id];
             container.appendChild(button);
         }
     }
-    updateDescription(el, id) {
-        if (el)
-            el.textContent = AUDIO_BUNDLE_DESCRIPTIONS[id] ?? "";
+    applySelection(id, notify) {
+        this.chipsRoot.querySelectorAll("[data-audio-bundle]").forEach((b) => {
+            const active = b.dataset.audioBundle === id;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        if (this.summaryLabel) {
+            this.summaryLabel.textContent = AUDIO_BUNDLE_LABELS[id] ?? id;
+        }
+        if (this.descriptionEl) {
+            this.descriptionEl.textContent = AUDIO_BUNDLE_DESCRIPTIONS[id] ?? "";
+        }
+        if (notify) {
+            this.onSelect(id);
+            if (this.details) {
+                // Nach dem Click-Zyklus schließen (Safari/Details-Quirk).
+                window.setTimeout(() => {
+                    if (!this.details)
+                        return;
+                    this.details.removeAttribute("open");
+                    this.details.open = false;
+                }, 0);
+            }
+        }
     }
 }
 export function syncMixerFaderDom(root, channel, level) {

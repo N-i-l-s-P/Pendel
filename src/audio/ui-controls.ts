@@ -1,7 +1,6 @@
 import type { AudioBundleId } from "./bundle/types.js";
 import { AUDIO_BUNDLE_DESCRIPTIONS, AUDIO_BUNDLE_LABELS, AUDIO_BUNDLE_ORDER } from "./bundle/types.js";
-import type { MixerChannelId, SoundBankId } from "./types.js";
-import { SOUND_BANK_LABELS, SOUND_BANK_ORDER } from "./types.js";
+import type { MixerChannelId } from "./types.js";
 
 export function updateFaderVisual(input: HTMLInputElement, readout: Element | null, text: string): void {
   const min = Number(input.min);
@@ -70,38 +69,6 @@ export class EffectsController {
   }
 }
 
-export class SoundBankController {
-  constructor(
-    private readonly onSelect: (id: SoundBankId) => void,
-    root: HTMLElement,
-    initialId: SoundBankId,
-  ) {
-    root.querySelectorAll<HTMLButtonElement>("[data-sound-bank]").forEach((button) => {
-      const id = button.dataset.soundBank as SoundBankId;
-      button.textContent = SOUND_BANK_LABELS[id] ?? id;
-      button.classList.toggle("active", id === initialId);
-      button.addEventListener("click", () => {
-        root.querySelectorAll<HTMLButtonElement>("[data-sound-bank]").forEach((b) => {
-          b.classList.toggle("active", b === button);
-        });
-        this.onSelect(id);
-      });
-    });
-  }
-
-  static renderButtons(container: HTMLElement): void {
-    container.innerHTML = "";
-    for (const id of SOUND_BANK_ORDER) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "bank-chip";
-      button.dataset.soundBank = id;
-      button.textContent = SOUND_BANK_LABELS[id];
-      container.appendChild(button);
-    }
-  }
-}
-
 function syncFaderInput(input: HTMLInputElement | null, percent: number): void {
   if (!input) return;
   input.value = String(percent);
@@ -109,25 +76,41 @@ function syncFaderInput(input: HTMLInputElement | null, percent: number): void {
 }
 
 export class BundleController {
+  private readonly chipsRoot: HTMLElement;
+  private readonly descriptionEl: HTMLElement | null;
+  private readonly summaryLabel: HTMLElement | null;
+  private readonly details: HTMLDetailsElement | null;
+  private readonly onSelect: (id: AudioBundleId) => void;
+
   constructor(
-    private readonly onSelect: (id: AudioBundleId) => void,
-    private readonly bundleRoot: HTMLElement,
+    onSelect: (id: AudioBundleId) => void,
+    chipsRoot: HTMLElement,
     descriptionEl: HTMLElement | null,
     initialId: AudioBundleId,
+    summaryLabel: HTMLElement | null = null,
+    details: HTMLDetailsElement | null = null,
   ) {
-    this.updateDescription(descriptionEl, initialId);
+    this.onSelect = onSelect;
+    this.chipsRoot = chipsRoot;
+    this.descriptionEl = descriptionEl;
+    this.summaryLabel = summaryLabel;
+    this.details = details;
 
-    this.bundleRoot.querySelectorAll<HTMLButtonElement>("[data-audio-bundle]").forEach((button) => {
-      const id = button.dataset.audioBundle as AudioBundleId;
-      button.textContent = AUDIO_BUNDLE_LABELS[id] ?? id;
-      button.classList.toggle("active", id === initialId);
-      button.addEventListener("click", () => {
-        this.bundleRoot.querySelectorAll<HTMLButtonElement>("[data-audio-bundle]").forEach((b) => {
-          b.classList.toggle("active", b === button);
-        });
-        this.updateDescription(descriptionEl, id);
-        this.onSelect(id);
-      });
+    BundleController.renderButtons(chipsRoot);
+    this.applySelection(initialId, false);
+
+    chipsRoot.addEventListener("click", (ev) => {
+      const target = ev.target;
+      if (!(target instanceof Element)) return;
+      const button = target.closest<HTMLButtonElement>("[data-audio-bundle]");
+      if (!button || !chipsRoot.contains(button)) return;
+
+      const id = button.dataset.audioBundle as AudioBundleId | undefined;
+      if (!id || !(id in AUDIO_BUNDLE_LABELS)) return;
+
+      ev.preventDefault();
+      ev.stopPropagation();
+      this.applySelection(id, true);
     });
   }
 
@@ -138,13 +121,37 @@ export class BundleController {
       button.type = "button";
       button.className = "bank-chip";
       button.dataset.audioBundle = id;
+      button.setAttribute("role", "option");
       button.textContent = AUDIO_BUNDLE_LABELS[id];
       container.appendChild(button);
     }
   }
 
-  private updateDescription(el: HTMLElement | null, id: AudioBundleId): void {
-    if (el) el.textContent = AUDIO_BUNDLE_DESCRIPTIONS[id] ?? "";
+  private applySelection(id: AudioBundleId, notify: boolean): void {
+    this.chipsRoot.querySelectorAll<HTMLButtonElement>("[data-audio-bundle]").forEach((b) => {
+      const active = b.dataset.audioBundle === id;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    if (this.summaryLabel) {
+      this.summaryLabel.textContent = AUDIO_BUNDLE_LABELS[id] ?? id;
+    }
+    if (this.descriptionEl) {
+      this.descriptionEl.textContent = AUDIO_BUNDLE_DESCRIPTIONS[id] ?? "";
+    }
+
+    if (notify) {
+      this.onSelect(id);
+      if (this.details) {
+        // Nach dem Click-Zyklus schließen (Safari/Details-Quirk).
+                window.setTimeout(() => {
+          if (!this.details) return;
+          this.details.removeAttribute("open");
+          this.details.open = false;
+        }, 0);
+      }
+    }
   }
 }
 

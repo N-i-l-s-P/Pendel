@@ -1,8 +1,9 @@
 import { AudioEngine, AUDIO_BUNDLE_STORAGE_KEY, parseAudioBundleId, } from "./audio/engine.js";
 import { createSnapshot } from "./audio/simulation-snapshot.js";
-import { BundleController, EffectsController, faderReadout, MixerController, SoundBankController, syncMixerFaderDom, syncReverbFaderDom, updateFaderVisual, } from "./audio/ui-controls.js";
+import { BundleController, EffectsController, faderReadout, MixerController, syncMixerFaderDom, syncReverbFaderDom, updateFaderVisual, } from "./audio/ui-controls.js";
+import { parseTimeScale, TIME_SCALE_OPTIONS, TIME_SCALE_STORAGE_KEY, timeScaleLabel, wallToSimDt, } from "./app-mode.js";
 import { CueCapture } from "./audio/midi.js";
-import { parseSoundBankId, SOUND_BANK_STORAGE_KEY } from "./audio/types.js";
+import { SOUND_BANK_STORAGE_KEY } from "./audio/types.js";
 class DoublePendulumSimulation {
     constructor(params, initial) {
         this.params = params;
@@ -10,6 +11,9 @@ class DoublePendulumSimulation {
     }
     getState() {
         return { ...this.state };
+    }
+    setState(next) {
+        this.state = { ...next };
     }
     reset(initial) {
         this.state = { ...initial };
@@ -283,7 +287,7 @@ class Renderer {
     clearCanvas() {
         const w = this.canvas.clientWidth;
         const h = this.canvas.clientHeight;
-        this.ctx.fillStyle = "#000000";
+        this.ctx.fillStyle = "#1a1816";
         this.ctx.fillRect(0, 0, w, h);
     }
     applySoundFlash(flash) {
@@ -319,26 +323,26 @@ class Renderer {
         const angleRadius = this.angleCircleRadius(params, scale);
         this.drawAngleScale(cx, cy, angleRadius);
         this.updateAndDrawTrail(this.trailBob2);
-        this.ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
-        this.ctx.lineWidth = 0.6;
+        this.ctx.strokeStyle = "rgba(242, 235, 227, 0.28)";
+        this.ctx.lineWidth = 0.65;
         this.ctx.beginPath();
         this.ctx.moveTo(0, cy);
         this.ctx.lineTo(w, cy);
         this.ctx.stroke();
-        this.drawArm(cx, cy, x1, y1, "rgba(10, 132, 255, 0.12)");
-        this.drawArm(x1, y1, x2, y2, "rgba(255, 55, 95, 0.1)");
+        this.drawArm(cx, cy, x1, y1, "rgba(196, 138, 74, 0.35)");
+        this.drawArm(x1, y1, x2, y2, "rgba(232, 213, 196, 0.28)");
         this.flashBob1 = Math.max(0, this.flashBob1 - 0.08);
         this.flashBob2 = Math.max(0, this.flashBob2 - 0.08);
         const breath = isStill ? 0.5 + 0.5 * Math.sin(performance.now() * 0.0035) : 0;
         const pulseScale = isStill ? 0.82 + breath * 0.28 : 1;
         const pulseAlpha = isStill ? 0.55 + breath * 0.45 : 1;
         if (isStill) {
-            this.drawPulseRing(x1, y1, this.bob1Radius, "rgba(10, 132, 255,", breath);
-            this.drawPulseRing(x2, y2, this.bob2Radius, "rgba(255, 55, 95,", breath);
+            this.drawPulseRing(x1, y1, this.bob1Radius, "rgba(196, 138, 74,", breath);
+            this.drawPulseRing(x2, y2, this.bob2Radius, "rgba(232, 213, 196,", breath);
         }
-        this.drawBob(x1, y1, this.bob1Radius * pulseScale, "#64b5ff", "#f0f7ff", this.flashBob1, pulseAlpha);
-        this.drawBob(x2, y2, this.bob2Radius * pulseScale, "#ff6b8a", "#fff0f4", this.flashBob2, pulseAlpha);
-        this.ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+        this.drawBob(x1, y1, this.bob1Radius * pulseScale, "#d4a05a", "#f2ebe3", this.flashBob1, pulseAlpha);
+        this.drawBob(x2, y2, this.bob2Radius * pulseScale, "#e8d5c4", "#fff8f0", this.flashBob2, pulseAlpha);
+        this.ctx.fillStyle = "rgba(242, 235, 227, 0.9)";
         this.ctx.beginPath();
         this.ctx.arc(cx, cy, this.pivotRadius, 0, Math.PI * 2);
         this.ctx.fill();
@@ -348,11 +352,11 @@ class Renderer {
     }
     drawFlyingBall(x, y) {
         this.ctx.shadowBlur = 0;
-        this.ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        this.ctx.fillStyle = "rgba(242, 235, 227, 0.95)";
         this.ctx.beginPath();
         this.ctx.arc(x, y, FLYING_BALL_RADIUS, 0, Math.PI * 2);
         this.ctx.fill();
-        this.ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+        this.ctx.strokeStyle = "rgba(196, 138, 74, 0.45)";
         this.ctx.lineWidth = 0.45;
         this.ctx.stroke();
     }
@@ -367,8 +371,8 @@ class Renderer {
         this.ctx.save();
         this.ctx.shadowBlur = 0;
         this.ctx.font = '500 9px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
-        this.ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
-        this.ctx.lineWidth = 0.65;
+        this.ctx.strokeStyle = "rgba(242, 235, 227, 0.28)";
+        this.ctx.lineWidth = 0.7;
         this.ctx.beginPath();
         this.ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         this.ctx.stroke();
@@ -379,16 +383,17 @@ class Renderer {
             const sin = Math.sin(rad);
             const cos = Math.cos(rad);
             this.ctx.strokeStyle = major
-                ? "rgba(255, 255, 255, 0.48)"
-                : "rgba(255, 255, 255, 0.24)";
-            this.ctx.lineWidth = major ? 0.75 : 0.5;
+                ? "rgba(242, 235, 227, 0.58)"
+                : "rgba(181, 170, 160, 0.35)";
+            this.ctx.lineWidth = major ? 0.8 : 0.55;
             this.ctx.beginPath();
             this.ctx.moveTo(cx + radius * sin, cy + radius * cos);
             this.ctx.lineTo(cx + (radius - tickLen) * sin, cy + (radius - tickLen) * cos);
             this.ctx.stroke();
             if (major) {
                 const labelR = radius + 10;
-                this.ctx.fillStyle = "rgba(255, 255, 255, 0.52)";
+                // Dezent bronze — NilsP-Akzent, kein Glow
+                this.ctx.fillStyle = "rgba(196, 138, 74, 0.55)";
                 this.ctx.textAlign = "center";
                 this.ctx.textBaseline = "middle";
                 this.ctx.fillText(`${deg}°`, cx + labelR * sin, cy + labelR * cos);
@@ -419,8 +424,8 @@ class Renderer {
             if (dx * dx + dy * dy < 0.25)
                 continue;
             const t = i / trail.length;
-            const alpha = Math.max(0, p.life * (0.14 + t * 0.5));
-            this.ctx.strokeStyle = `rgba(255, 85, 130, ${alpha})`;
+            const alpha = Math.max(0, p.life * (0.22 + t * 0.55));
+            this.ctx.strokeStyle = `rgba(232, 213, 196, ${alpha})`;
             this.ctx.beginPath();
             this.ctx.moveTo(prev.x, prev.y);
             this.ctx.lineTo(p.x, p.y);
@@ -436,11 +441,11 @@ class Renderer {
         this.ctx.stroke();
     }
     drawArm(x0, y0, x1, y1, glow) {
-        this.ctx.strokeStyle = "rgba(255, 255, 255, 0.44)";
+        this.ctx.strokeStyle = "rgba(242, 235, 227, 0.55)";
         this.ctx.lineWidth = this.armWidth;
         this.ctx.lineCap = "round";
         this.ctx.shadowColor = glow;
-        this.ctx.shadowBlur = 2;
+        this.ctx.shadowBlur = 3;
         this.ctx.beginPath();
         this.ctx.moveTo(x0, y0);
         this.ctx.lineTo(x1, y1);
@@ -490,6 +495,23 @@ function getPendulumGeometry(state, params) {
     const y2 = y1 + params.l2 * Math.cos(state.theta2);
     return { x1, y1, x2, y2 };
 }
+/** Winkel aus Canvas-Offset zum Pivot/Gelenk (y nach unten, 0 = hängend). */
+function thetaFromOffset(dx, dy) {
+    return Math.atan2(dx, dy);
+}
+function unwrapDelta(prev, next) {
+    let d = next - prev;
+    while (d > Math.PI)
+        d -= Math.PI * 2;
+    while (d < -Math.PI)
+        d += Math.PI * 2;
+    return d;
+}
+const DRAG_HIT_PAD = 14;
+/** Play-Modus: Doppelklick fängt die nächste Kugel in diesem Radius (px). */
+const PLAY_CATCH_RADIUS = 120;
+const DOUBLE_CLICK_MS = 400;
+const FLING_OMEGA_MAX = 18;
 function didCrossLine(prevY, nextY) {
     return prevY * nextY < 0;
 }
@@ -699,17 +721,11 @@ function bootstrap() {
     let recorder = null;
     const cueCapture = new CueCapture();
     let audioBootstrapping = false;
-    const savedBundle = parseAudioBundleId(localStorage.getItem(AUDIO_BUNDLE_STORAGE_KEY));
-    const savedSoundBank = parseSoundBankId(localStorage.getItem(SOUND_BANK_STORAGE_KEY));
+    const savedBundle = parseAudioBundleId(localStorage.getItem(AUDIO_BUNDLE_STORAGE_KEY), localStorage.getItem(SOUND_BANK_STORAGE_KEY));
     let selectedBundle = savedBundle;
-    let selectedSoundBank = savedSoundBank;
+    localStorage.setItem(AUDIO_BUNDLE_STORAGE_KEY, savedBundle);
     const mixerEl = document.getElementById("mixer");
     const effectsEl = document.getElementById("effects");
-    const soundBankSection = document.getElementById("soundBankSection");
-    const syncSoundBankVisibility = (bundleId) => {
-        soundBankSection.hidden = bundleId !== "classic";
-    };
-    syncSoundBankVisibility(savedBundle);
     const audioUiTarget = {
         setMixerLevel: (channel, level) => {
             audioEngine?.setMixerLevel(channel, level);
@@ -722,20 +738,15 @@ function bootstrap() {
     };
     const audioBundlesEl = document.getElementById("audioBundles");
     const bundleDescriptionEl = document.getElementById("bundleDescription");
-    BundleController.renderButtons(audioBundlesEl);
-    new BundleController((id) => {
-        selectedBundle = id;
-        audioEngine?.setBundle(id);
-        localStorage.setItem(AUDIO_BUNDLE_STORAGE_KEY, id);
-        syncSoundBankVisibility(id);
-    }, audioBundlesEl, bundleDescriptionEl, savedBundle);
-    const soundBanksEl = document.getElementById("soundBanks");
-    SoundBankController.renderButtons(soundBanksEl);
-    new SoundBankController((id) => {
-        selectedSoundBank = id;
-        audioEngine?.setSoundBank(id);
-        localStorage.setItem(SOUND_BANK_STORAGE_KEY, id);
-    }, soundBanksEl, savedSoundBank);
+    const bundleSummaryLabel = document.getElementById("bundleSummaryLabel");
+    const bundleDetails = document.getElementById("bundleDetails");
+    if (audioBundlesEl instanceof HTMLElement) {
+        new BundleController((id) => {
+            selectedBundle = id;
+            audioEngine?.setBundle(id);
+            localStorage.setItem(AUDIO_BUNDLE_STORAGE_KEY, id);
+        }, audioBundlesEl, bundleDescriptionEl, savedBundle, bundleSummaryLabel, bundleDetails instanceof HTMLDetailsElement ? bundleDetails : null);
+    }
     new MixerController((channel, level) => audioEngine?.setMixerLevel(channel, level), mixerEl);
     new EffectsController((level) => audioEngine?.setReverbWet(level), (channel, level) => audioEngine?.setDelayWet(channel, level), effectsEl);
     let started = false;
@@ -744,6 +755,143 @@ function bootstrap() {
     let recording = false;
     let lastFrame = performance.now();
     let previousState = simulation.getState();
+    let grab = null;
+    let lastPointerDownAt = 0;
+    const canvasPoint = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
+    };
+    const redrawIdle = () => {
+        const ballState = running ? flyingBall.getState() : null;
+        renderer.draw(simulation.getState(), params, false, true, ballState);
+    };
+    const applyGrabPose = (clientX, clientY, timeMs) => {
+        if (!grab)
+            return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const scale = computeDisplayScale(w, h, params);
+        const state = simulation.getState();
+        const geom = getPendulumGeometry(state, params);
+        let nextTheta;
+        if (grab.target === "bob1") {
+            nextTheta = thetaFromOffset(mx - cx, my - cy);
+            const dTheta = unwrapDelta(grab.lastTheta, nextTheta);
+            const dt = Math.max(1e-3, (timeMs - grab.lastT) / 1000);
+            grab.omega = Math.max(-FLING_OMEGA_MAX, Math.min(FLING_OMEGA_MAX, dTheta / dt));
+            grab.lastTheta = nextTheta;
+            grab.lastT = timeMs;
+            simulation.setState({
+                theta1: nextTheta,
+                theta2: state.theta2,
+                omega1: 0,
+                omega2: 0,
+            });
+        }
+        else {
+            const x1px = cx + geom.x1 * scale;
+            const y1px = cy + geom.y1 * scale;
+            nextTheta = thetaFromOffset(mx - x1px, my - y1px);
+            const dTheta = unwrapDelta(grab.lastTheta, nextTheta);
+            const dt = Math.max(1e-3, (timeMs - grab.lastT) / 1000);
+            grab.omega = Math.max(-FLING_OMEGA_MAX, Math.min(FLING_OMEGA_MAX, dTheta / dt));
+            grab.lastTheta = nextTheta;
+            grab.lastT = timeMs;
+            simulation.setState({
+                theta1: state.theta1,
+                theta2: nextTheta,
+                omega1: 0,
+                omega2: 0,
+            });
+        }
+        previousState = simulation.getState();
+        redrawIdle();
+    };
+    const beginGrab = (target, state, ev) => {
+        const lastTheta = target === "bob1" ? state.theta1 : state.theta2;
+        grab = { target, lastTheta, lastT: ev.timeStamp, omega: 0 };
+        canvas.setPointerCapture(ev.pointerId);
+        canvas.style.cursor = "grabbing";
+        applyGrabPose(ev.clientX, ev.clientY, ev.timeStamp);
+        ev.preventDefault();
+    };
+    canvas.style.touchAction = "none";
+    canvas.style.cursor = "grab";
+    canvas.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0)
+            return;
+        const { x, y } = canvasPoint(ev);
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+        const scale = computeDisplayScale(w, h, params);
+        const state = simulation.getState();
+        const geom = getPendulumGeometry(state, params);
+        const x1 = cx + geom.x1 * scale;
+        const y1 = cy + geom.y1 * scale;
+        const x2 = cx + geom.x2 * scale;
+        const y2 = cy + geom.y2 * scale;
+        const d2 = Math.hypot(x - x2, y - y2);
+        const d1 = Math.hypot(x - x1, y - y1);
+        const playMode = running && !paused;
+        const isDouble = ev.timeStamp - lastPointerDownAt <= DOUBLE_CLICK_MS;
+        lastPointerDownAt = ev.timeStamp;
+        if (playMode) {
+            // Einzelklick aussichtslos — nur Doppelklick (zweiter Druck) fängt.
+            if (!isDouble)
+                return;
+            const nearest = d2 <= PLAY_CATCH_RADIUS || d1 <= PLAY_CATCH_RADIUS
+                ? d2 <= d1
+                    ? "bob2"
+                    : "bob1"
+                : null;
+            if (!nearest)
+                return;
+            beginGrab(nearest, state, ev);
+            return;
+        }
+        const hit2 = d2 <= BOB2_DISPLAY_RADIUS + DRAG_HIT_PAD;
+        const hit1 = d1 <= BOB1_DISPLAY_RADIUS + DRAG_HIT_PAD;
+        if (!hit1 && !hit2)
+            return;
+        beginGrab(hit2 ? "bob2" : "bob1", state, ev);
+    });
+    canvas.addEventListener("pointermove", (ev) => {
+        if (!grab)
+            return;
+        applyGrabPose(ev.clientX, ev.clientY, ev.timeStamp);
+    });
+    const endGrab = (ev) => {
+        if (!grab)
+            return;
+        applyGrabPose(ev.clientX, ev.clientY, ev.timeStamp);
+        const state = simulation.getState();
+        const fling = Math.abs(grab.omega) < 0.35 ? 0 : grab.omega;
+        if (grab.target === "bob1") {
+            simulation.setState({ ...state, omega1: fling, omega2: state.omega2 });
+        }
+        else {
+            simulation.setState({ ...state, omega1: state.omega1, omega2: fling });
+        }
+        previousState = simulation.getState();
+        grab = null;
+        canvas.style.cursor = "grab";
+        try {
+            canvas.releasePointerCapture(ev.pointerId);
+        }
+        catch {
+            /* already released */
+        }
+        redrawIdle();
+    };
+    canvas.addEventListener("pointerup", endGrab);
+    canvas.addEventListener("pointercancel", endGrab);
     const setUiRunning = () => {
         startButton.disabled = true;
         pauseButton.disabled = false;
@@ -751,9 +899,51 @@ function bootstrap() {
         recordButton.disabled = false;
         pauseButton.textContent = "Pause";
     };
+    let simClock = 0;
+    let timeScale = parseTimeScale(localStorage.getItem(TIME_SCALE_STORAGE_KEY));
+    const timeScaleSummaryLabel = document.getElementById("timeScaleSummaryLabel");
+    const timeScaleSection = document.getElementById("timeScaleSection");
+    const applyTimeScaleUi = (scale, chipsRoot) => {
+        timeScale = scale;
+        localStorage.setItem(TIME_SCALE_STORAGE_KEY, String(scale));
+        if (timeScaleSummaryLabel)
+            timeScaleSummaryLabel.textContent = timeScaleLabel(scale);
+        chipsRoot.querySelectorAll("[data-time-scale]").forEach((b) => {
+            b.classList.toggle("active", b.dataset.timeScale === String(scale));
+        });
+    };
+    const renderTimeScaleChips = (root, active) => {
+        root.innerHTML = "";
+        for (const scale of TIME_SCALE_OPTIONS) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "bank-chip";
+            button.dataset.timeScale = String(scale);
+            button.textContent = timeScaleLabel(scale);
+            button.classList.toggle("active", scale === active);
+            button.addEventListener("click", (ev) => {
+                ev.preventDefault();
+                ev.stopPropagation();
+                applyTimeScaleUi(scale, root);
+                if (timeScaleSection) {
+                    window.setTimeout(() => {
+                        timeScaleSection.removeAttribute("open");
+                        timeScaleSection.open = false;
+                    }, 0);
+                }
+            });
+            root.appendChild(button);
+        }
+        if (timeScaleSummaryLabel)
+            timeScaleSummaryLabel.textContent = timeScaleLabel(active);
+    };
+    const timeScaleChipsEl = document.getElementById("timeScaleChips");
+    if (timeScaleChipsEl)
+        renderTimeScaleChips(timeScaleChipsEl, timeScale);
     const resetSimulation = () => {
         simulation.reset({ ...INITIAL_STATE });
         previousState = simulation.getState();
+        simClock = 0;
         renderer.resetVisuals();
         audioEngine?.resetTriggers();
         const boundary = computeBoundaryRadiusPx(canvas.clientWidth, canvas.clientHeight, params);
@@ -793,24 +983,27 @@ function bootstrap() {
         const scale = computeDisplayScale(w, h, params);
         const boundaryRadius = computeBoundaryRadiusPx(w, h, params);
         let ballState = null;
-        if (running && !paused) {
+        if (running && !paused && !grab) {
             keepAudioAlive();
-            const dt = Math.min(dtRaw, 0.03);
+            const dtWall = Math.min(dtRaw, 0.03);
+            const dtSim = wallToSimDt(dtWall, timeScale);
             const subSteps = 3;
+            const subDt = dtSim / subSteps;
             for (let i = 0; i < subSteps; i += 1) {
+                simClock += subDt;
                 const prevGeom = getPendulumGeometry(previousState, params);
-                const stepState = simulation.step(dt / subSteps);
+                const stepState = simulation.step(subDt);
                 const nextGeom = getPendulumGeometry(stepState, params);
                 const subSnap = createSnapshot(stepState, simulation.kineticEnergy(), {
                     x: flyingBall.getState().x,
                     y: flyingBall.getState().y,
                     speed: flyingBall.getSpeed(),
-                }, still, dt / subSteps);
-                const events = audioEngine?.detectDynamics(Tone.now(), previousState, stepState, prevGeom, nextGeom, simulation.kineticEnergy());
-                const now = Tone.now();
-                const flash = events ? audioEngine?.onDynamics(now, events, subSnap) : undefined;
+                }, still, subDt);
+                const events = audioEngine?.detectDynamics(simClock, previousState, stepState, prevGeom, nextGeom, simulation.kineticEnergy());
+                const audioNow = Tone.now();
+                const flash = events ? audioEngine?.onDynamics(audioNow, events, subSnap) : undefined;
                 if (events)
-                    cueCapture.ingestDynamics(now, events, subSnap);
+                    cueCapture.ingestDynamics(simClock, events, subSnap);
                 if (flash)
                     renderer.applySoundFlash(flash);
                 previousState = stepState;
@@ -818,18 +1011,22 @@ function bootstrap() {
             const latestGeom = getPendulumGeometry(simulation.getState(), params);
             const bob1 = { x: latestGeom.x1 * scale, y: latestGeom.y1 * scale, r: BOB1_DISPLAY_RADIUS };
             const bob2 = { x: latestGeom.x2 * scale, y: latestGeom.y2 * scale, r: BOB2_DISPLAY_RADIUS };
-            const ballEvents = flyingBall.step(dt, Tone.now(), boundaryRadius, bob1, bob2);
+            const ballEvents = flyingBall.step(dtSim, simClock, boundaryRadius, bob1, bob2);
             const frameSnap = createSnapshot(simulation.getState(), simulation.kineticEnergy(), {
                 x: flyingBall.getState().x,
                 y: flyingBall.getState().y,
                 speed: flyingBall.getSpeed(),
-            }, still, dt);
-            const ballNow = Tone.now();
-            audioEngine?.onBallCollisions(ballNow, ballEvents, frameSnap);
-            cueCapture.ingestBall(ballNow, ballEvents, frameSnap);
-            audioEngine?.onFrame(ballNow, frameSnap);
+            }, still, dtSim);
+            const audioNow = Tone.now();
+            audioEngine?.onBallCollisions(audioNow, ballEvents, frameSnap);
+            cueCapture.ingestBall(simClock, ballEvents, frameSnap);
+            audioEngine?.onFrame(audioNow, frameSnap);
             ballState = flyingBall.getState();
             renderer.draw(simulation.getState(), params, appendTrail, still, ballState);
+        }
+        else if (running && !paused && grab) {
+            ballState = flyingBall.getState();
+            renderer.draw(simulation.getState(), params, false, true, ballState);
         }
         else if (running && paused) {
             ballState = flyingBall.getState();
@@ -848,7 +1045,7 @@ function bootstrap() {
         try {
             primeAudioContextSync();
             if (!audioEngine) {
-                audioEngine = new AudioEngine(selectedBundle, selectedSoundBank, audioUiTarget);
+                audioEngine = new AudioEngine(selectedBundle, audioUiTarget);
                 recorder = new RecorderController(setStatus, downloadsEl, () => cueCapture.toMidi());
             }
             const audioOk = await ensureAudioRunning();
@@ -863,7 +1060,12 @@ function bootstrap() {
                 flyingBall.reset(boundary);
             }
             else if (!running) {
-                resetSimulation();
+                // Pose/ω vom Drag behalten — nur Soft-Reset
+                simClock = 0;
+                previousState = simulation.getState();
+                audioEngine?.resetTriggers();
+                const boundary = computeBoundaryRadiusPx(canvas.clientWidth, canvas.clientHeight, params);
+                flyingBall.reset(boundary);
             }
             running = true;
             paused = false;
@@ -902,7 +1104,7 @@ function bootstrap() {
         primeAudioContextSync();
         void ensureAudioRunning();
         if (!recording) {
-            cueCapture.start(Tone.now());
+            cueCapture.start(simClock);
             recorder.start();
             recording = true;
             recordButton.classList.add("active");

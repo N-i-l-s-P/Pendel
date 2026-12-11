@@ -3,13 +3,12 @@ import {
   type AudioBundle,
   type AudioBundleId,
   type UiPresetTarget,
-  isClassicBundle,
   parseAudioBundleId,
 } from "./bundle/types.js";
 import { DynamicsEventTracker, type ExtendedDynamicsEvents } from "./physics-events.js";
 import type { SimulationSnapshot } from "./simulation-snapshot.js";
 import { AudioMixer } from "./mixer.js";
-import type { BallCollisionEvents, MixerChannelId, SoundBankId } from "./types.js";
+import type { BallCollisionEvents, MixerChannelId } from "./types.js";
 
 export { parseAudioBundleId };
 export type { AudioBundleId, ExtendedDynamicsEvents, SimulationSnapshot };
@@ -26,16 +25,12 @@ export class AudioEngine {
   private readonly dynamicsTracker = new DynamicsEventTracker();
   private readonly uiTarget: UiPresetTarget;
 
-  constructor(
-    bundleId: AudioBundleId = "classic",
-    soundBankId: SoundBankId = "original",
-    uiTarget?: UiPresetTarget,
-  ) {
+  constructor(bundleId: AudioBundleId = "original", uiTarget?: UiPresetTarget) {
     this.uiTarget = uiTarget ?? {
       setMixerLevel: (channel, level) => this.setMixerLevel(channel, level),
       setReverbWet: (level) => this.setReverbWet(level),
     };
-    this.bundle = createAudioBundle(bundleId, this.mixer, { soundBankId });
+    this.bundle = createAudioBundle(bundleId, this.mixer);
     this.applyBundlePresets();
   }
 
@@ -43,26 +38,13 @@ export class AudioEngine {
     return this.bundle.id;
   }
 
-  getSoundBankId(): SoundBankId | null {
-    return isClassicBundle(this.bundle) ? this.bundle.getSoundBankId() : null;
-  }
-
-  setBundle(id: AudioBundleId, soundBankId?: SoundBankId): void {
-    if (id === this.bundle.id && id === "classic" && soundBankId === undefined) return;
-    if (id === this.bundle.id && id !== "classic") return;
+  setBundle(id: AudioBundleId): void {
+    if (id === this.bundle.id) return;
 
     this.bundle.dispose();
-    const options =
-      id === "classic" ? { soundBankId: soundBankId ?? this.getSoundBankId() ?? "original" } : {};
-    this.bundle = createAudioBundle(id, this.mixer, options);
+    this.bundle = createAudioBundle(id, this.mixer);
     this.dynamicsTracker.reset();
     this.applyBundlePresets();
-    this.resetTriggers();
-  }
-
-  setSoundBank(id: SoundBankId): void {
-    if (!isClassicBundle(this.bundle)) return;
-    this.bundle.setSoundBank(id);
     this.resetTriggers();
   }
 

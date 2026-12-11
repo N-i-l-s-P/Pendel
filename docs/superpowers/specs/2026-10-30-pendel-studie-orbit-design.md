@@ -85,7 +85,7 @@ requestAnimationFrame
 
 - Kreis 1 (blau): Winkel = θ₁, Radius R, Mittelpunkt links oder oben-links.
 - Kreis 2 (rosa): Winkel = θ₂, Mittelpunkt rechts oder oben-rechts.
-- Position: `(cx + R*sin(θ), cy - R*cos(θ))` — 0° = oben, konsistent mit Pendel-Y-Achse.
+- Position: `(cx + R*sin(θ), cy + R*cos(θ))` — 0° = unten (Gleichgewicht), konsistent mit Pendel-Geometrie `x=l·sinθ`, `y=l·cosθ` und Canvas `cy + y`.
 - Unit-Test: feste θ → erwartete Pixel (mit festem R).
 
 ---

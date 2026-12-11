@@ -104,7 +104,7 @@ class TechnoBallVoice {
 export function createTechnoSoundBank(outputs) {
     return {
         id: "techno",
-        label: "Classic Techno",
+        label: "Techno",
         pendulum: new TechnoPendulumVoice(outputs),
         ball: new TechnoBallVoice(outputs),
         dispose() {

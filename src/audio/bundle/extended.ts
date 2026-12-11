@@ -34,12 +34,22 @@ export class ExtendedBundle implements AudioBundle {
   private readonly pairWindow = 0.25;
   private readonly extCooldown = 0.22;
   private readonly nearCooldown = 0.7;
-  private readonly quadrantCooldown = 0.75;
+  private readonly quadrantCooldown = 5;
+  private readonly quadrantChords: string[][] = [
+    ["C4", "E4", "G4"],
+    ["A3", "C4", "E4"],
+    ["F3", "A3", "C4"],
+    ["G3", "B3", "D4"],
+    ["D4", "F4", "A4"],
+    ["E3", "G3", "B3"],
+  ];
+  private lastQuadrantChord = -1;
 
   private lastPeak = 0;
   private lastEnergy = 0;
   private lastNear = 0;
-  private lastQuadrant = 0;
+  /** Zeitpunkt letzter Akkord bzw. Reset — Start: Tone.now(), nicht 0. */
+  private lastQuadrant = typeof Tone !== "undefined" ? Tone.now() : 0;
 
   constructor(ctx: BundleContext) {
     const blueOut = ctx.mixer.output("melodyBlue");
@@ -209,9 +219,19 @@ export class ExtendedBundle implements AudioBundle {
       flash.bob2 = true;
     }
 
-    if (events.bob2QuadrantChange && now - this.lastQuadrant > this.quadrantCooldown) {
-      const chord = ["C4", "E4", "G4"];
-      this.quadrantSynth.triggerAttackRelease(chord, "8n", now, 0.28);
+    // Beides nötig: frischer Quadrantwechsel UND ≥5 s seit letztem Akkord/Start.
+    const quadrantElapsed = now - this.lastQuadrant;
+    if (
+      events.bob2QuadrantChange &&
+      quadrantElapsed >= this.quadrantCooldown
+    ) {
+      let idx = Math.floor(Math.random() * this.quadrantChords.length);
+      if (this.quadrantChords.length > 1 && idx === this.lastQuadrantChord) {
+        idx = (idx + 1 + Math.floor(Math.random() * (this.quadrantChords.length - 1))) %
+          this.quadrantChords.length;
+      }
+      this.lastQuadrantChord = idx;
+      this.quadrantSynth.triggerAttackRelease(this.quadrantChords[idx], "8n", now, 0.28);
       this.lastQuadrant = now;
       flash.bob2 = true;
     }
@@ -237,7 +257,9 @@ export class ExtendedBundle implements AudioBundle {
     this.lastPeak = 0;
     this.lastEnergy = 0;
     this.lastNear = 0;
-    this.lastQuadrant = 0;
+    // Cooldown ab Reset/Start — kein Sofort-Akkord nur weil Tone.now() schon groß ist.
+    this.lastQuadrant = typeof Tone !== "undefined" ? Tone.now() : 0;
+    this.lastQuadrantChord = -1;
   }
 
   dispose(): void {

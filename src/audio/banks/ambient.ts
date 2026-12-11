@@ -132,7 +132,7 @@ class AmbientBallVoice implements BallVoice {
 export function createAmbientSoundBank(outputs: MixerOutputs): SoundBank {
   return {
     id: "ambient",
-    label: "Ambient Drone",
+    label: "Ambient Pads",
     pendulum: new AmbientPendulumVoice(outputs),
     ball: new AmbientBallVoice(outputs),
     applyMixerPresets(mixer: AudioMixer): void {

@@ -42,9 +42,9 @@ export interface SoundBank {
 }
 
 export const SOUND_BANK_LABELS: Record<SoundBankId, string> = {
-  techno: "Classic Techno",
-  ambient: "Ambient Drone",
-  glitch: "Glitch & Cyberpunk",
+  techno: "Techno",
+  ambient: "Ambient Pads",
+  glitch: "Glitch",
   original: "Original",
 };
 

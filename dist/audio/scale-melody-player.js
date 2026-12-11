@@ -92,9 +92,9 @@ export function makeFmVoice(output, options, weight, nodes) {
 export function makePluckVoice(output, options, weight, nodes, through) {
     const synth = new Tone.PluckSynth(options);
     if (through) {
+        // `through` ist bereits zur Ausgangskette verdrahtet — nicht erneut connecten.
         synth.connect(through);
-        through.connect(output);
-        nodes.push(synth, through);
+        nodes.push(synth);
     }
     else {
         synth.connect(output);

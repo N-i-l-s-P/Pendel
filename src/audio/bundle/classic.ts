@@ -2,19 +2,15 @@ import { createSoundBank } from "../factory.js";
 import type { ExtendedDynamicsEvents } from "../physics-events.js";
 import type { SimulationSnapshot } from "../simulation-snapshot.js";
 import type { BallCollisionEvents, SoundBank, SoundBankId } from "../types.js";
-import type {
-  AudioBundle,
-  BundleContext,
-  ClassicAudioBundle,
-  SoundFlash,
-  UiPresetTarget,
-} from "./types.js";
+import { SOUND_BANK_LABELS } from "../types.js";
+import type { AudioBundle, AudioBundleId, BundleContext, SoundFlash, UiPresetTarget } from "./types.js";
+import { AUDIO_BUNDLE_DESCRIPTIONS, isBankBundleId } from "./types.js";
 
-export class ClassicBundle implements ClassicAudioBundle {
-  readonly id = "classic" as const;
-  readonly label = "Classic";
-  readonly description =
-    "Event-basiert wie bisher — 4 Soundbanks, Crossings & Flugkugel-Drums.";
+/** Event-basiertes Bundle mit fester Soundbank (früher Classic + Soundbank-Wahl). */
+export class ClassicBundle implements AudioBundle {
+  readonly id: AudioBundleId;
+  readonly label: string;
+  readonly description: string;
 
   private bank: SoundBank;
   private lastMelodyBob1Time = 0;
@@ -28,22 +24,15 @@ export class ClassicBundle implements ClassicAudioBundle {
   private readonly melodyCooldown = 0.14;
   private readonly pairWindow = 0.25;
 
-  constructor(private readonly ctx: BundleContext) {
-    const bankId = ctx.options.soundBankId ?? "original";
+  constructor(
+    private readonly ctx: BundleContext,
+    bankId: SoundBankId,
+  ) {
+    this.id = bankId;
+    this.label = SOUND_BANK_LABELS[bankId];
+    this.description = AUDIO_BUNDLE_DESCRIPTIONS[bankId];
     this.bank = createSoundBank(bankId, ctx.mixer);
     this.bank.applyMixerPresets?.(ctx.mixer);
-  }
-
-  getSoundBankId(): SoundBankId {
-    return this.bank.id;
-  }
-
-  setSoundBank(id: SoundBankId): void {
-    if (id === this.bank.id) return;
-    this.bank.dispose();
-    this.bank = createSoundBank(id, this.ctx.mixer);
-    this.bank.applyMixerPresets?.(this.ctx.mixer);
-    this.resetTriggerState();
   }
 
   applyUiPresets(_target: UiPresetTarget): void {
@@ -117,5 +106,7 @@ export class ClassicBundle implements ClassicAudioBundle {
 }
 
 export function createClassicBundle(ctx: BundleContext): AudioBundle {
-  return new ClassicBundle(ctx);
+  const bankId = ctx.options.soundBankId;
+  const resolved: SoundBankId = isBankBundleId(bankId ?? "") ? (bankId as SoundBankId) : "original";
+  return new ClassicBundle(ctx, resolved);
 }
