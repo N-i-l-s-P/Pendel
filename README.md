@@ -4,7 +4,8 @@ Chaotisches Doppelpendel mit Canvas, ereignisgesteuertem Klang (Tone.js) und Aud
 
 **Projektordner:** `/Users/nilspocklitz/Desktop/Cursor Projekte/Pendel`
 
-**Live:** https://nknj5fbrsm-del.github.io/Pendel/
+**Live:** https://doppelpendel.netlify.app  
+**GitHub:** https://github.com/N-i-l-s-P/Pendel
 
 ## Lokal starten (Vorschau)
 
