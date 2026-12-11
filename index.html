@@ -148,6 +148,88 @@
         margin-bottom: 0.65rem;
       }
 
+      .suite-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.45rem;
+        border-radius: 6px;
+        border: 1px solid rgba(196, 138, 74, 0.35);
+        background: rgba(196, 138, 74, 0.16);
+        color: #d4a05a;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+        line-height: 1.2;
+        flex-shrink: 0;
+        cursor: pointer;
+        font-family: inherit;
+        appearance: none;
+        transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+      }
+
+      .suite-chip:hover {
+        background: rgba(196, 138, 74, 0.28);
+        border-color: rgba(196, 138, 74, 0.55);
+        color: #e8c49a;
+      }
+
+      .suite-chip-current {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.18rem 0.45rem;
+        border-radius: 6px;
+        border: 1px solid rgba(242, 235, 227, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--label-tertiary);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+        cursor: default;
+      }
+
+      .apps-dialog {
+        width: min(92vw, 320px);
+        padding: 0;
+        border: 1px solid rgba(242, 235, 227, 0.12);
+        border-radius: var(--radius-lg);
+        background: var(--bg-elevated);
+        color: var(--label-primary);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .apps-dialog::backdrop {
+        background: rgba(10, 9, 8, 0.72);
+        backdrop-filter: blur(6px);
+      }
+
+      .apps-dialog-body {
+        padding: 1rem 1.1rem 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .apps-dialog-body h2 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .apps-chip-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.45rem;
+      }
+
+      .apps-dialog-close-row {
+        display: flex;
+        justify-content: flex-end;
+      }
+
       .brand-icon {
         width: 36px;
         height: 36px;
@@ -190,6 +272,125 @@
 
       .controls > .section-record {
         margin-top: auto;
+      }
+
+      .sidebar-legal {
+        flex-shrink: 0;
+        margin-top: 1rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid var(--hairline);
+        display: flex;
+        gap: 0.85rem;
+        flex-wrap: wrap;
+      }
+
+      .sidebar-legal button,
+      .sidebar-legal a {
+        appearance: none;
+        border: none;
+        background: none;
+        padding: 0;
+        margin: 0;
+        font: inherit;
+        font-size: 0.75rem;
+        color: var(--label-tertiary);
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+
+      .sidebar-legal button:hover,
+      .sidebar-legal a:hover {
+        color: var(--accent-blue);
+      }
+
+      .legal-dialog {
+        width: min(92vw, 440px);
+        max-height: min(80vh, 560px);
+        padding: 0;
+        border: 1px solid rgba(242, 235, 227, 0.12);
+        border-radius: var(--radius-lg);
+        background: var(--bg-elevated);
+        color: var(--label-primary);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .legal-dialog::backdrop {
+        background: rgba(10, 9, 8, 0.72);
+        backdrop-filter: blur(6px);
+      }
+
+      .legal-dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 1rem 1.1rem 0.65rem;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .legal-dialog-head h2 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .legal-dialog-close {
+        appearance: none;
+        border: none;
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--label-secondary);
+        width: 2rem;
+        height: 2rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+
+      .legal-dialog-close:hover {
+        color: var(--label-primary);
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .legal-tabs {
+        display: flex;
+        gap: 0.35rem;
+        padding: 0.65rem 1.1rem 0;
+      }
+
+      .legal-tab {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--label-tertiary);
+        font: inherit;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        padding: 0.4rem 0.65rem;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .legal-tab[aria-selected="true"] {
+        color: var(--accent-blue);
+        background: var(--accent-blue-soft);
+      }
+
+      .legal-dialog-body {
+        padding: 0.85rem 1.1rem 1.25rem;
+        overflow-y: auto;
+        max-height: min(58vh, 420px);
+      }
+
+      .legal-dialog-body pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-family: inherit;
+        font-size: 0.8125rem;
+        line-height: 1.55;
+        color: var(--label-secondary);
       }
 
       .bank-picker {
@@ -1510,6 +1711,12 @@
             <div id="downloads"></div>
           </div>
         </nav>
+
+        <footer class="sidebar-legal">
+          <button type="button" class="suite-chip" id="appsOpen" title="Andere NilsP-Apps">Apps</button>
+          <button type="button" id="legalOpenImpressum">Impressum</button>
+          <button type="button" id="legalOpenDatenschutz">Datenschutz</button>
+        </footer>
       </aside>
 
       <main class="main">
@@ -1543,6 +1750,75 @@
       </main>
     </div>
 
-    <script type="module" src="./dist/main.js?v=drag2"></script>
+    <dialog class="apps-dialog" id="appsDialog" aria-labelledby="appsDialogTitle">
+      <div class="apps-dialog-body">
+        <h2 id="appsDialogTitle">Apps</h2>
+        <div class="apps-chip-row" role="list">
+          <a
+            class="suite-chip"
+            role="listitem"
+            href="https://dein-song-beginnt-hier.netlify.app/"
+            rel="noopener noreferrer"
+            title="https://dein-song-beginnt-hier.netlify.app/"
+          >NilsP</a>
+          <a
+            class="suite-chip"
+            role="listitem"
+            href="https://suno-mastermind-v2.vercel.app/"
+            rel="noopener noreferrer"
+            title="https://suno-mastermind-v2.vercel.app/"
+          >Suno Mastermind</a>
+          <a
+            class="suite-chip"
+            role="listitem"
+            href="https://library-desk-five.vercel.app/"
+            rel="noopener noreferrer"
+            title="https://library-desk-five.vercel.app/"
+          >Library Desk</a>
+          <span class="suite-chip-current" role="listitem" aria-current="page" title="https://doppelpendel.netlify.app/">
+            Doppelpendel
+          </span>
+        </div>
+        <div class="apps-dialog-close-row">
+          <button type="button" class="btn btn-ghost" id="appsDialogClose">Schließen</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="legal-dialog" id="legalDialog" aria-labelledby="legalDialogTitle">
+      <div class="legal-dialog-head">
+        <h2 id="legalDialogTitle">Impressum</h2>
+        <button type="button" class="legal-dialog-close" id="legalDialogClose" aria-label="Schließen">
+          ×
+        </button>
+      </div>
+      <div class="legal-tabs" role="tablist" aria-label="Rechtliches">
+        <button
+          type="button"
+          class="legal-tab"
+          role="tab"
+          id="legalTabImpressum"
+          data-legal-tab="impressum"
+          aria-selected="true"
+        >
+          Impressum
+        </button>
+        <button
+          type="button"
+          class="legal-tab"
+          role="tab"
+          id="legalTabDatenschutz"
+          data-legal-tab="datenschutz"
+          aria-selected="false"
+        >
+          Datenschutz
+        </button>
+      </div>
+      <div class="legal-dialog-body">
+        <pre id="legalDialogText"></pre>
+      </div>
+    </dialog>
+
+    <script type="module" src="./dist/main.js?v=apps2"></script>
   </body>
 </html>

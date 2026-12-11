@@ -1390,6 +1390,85 @@ function bootstrap(): void {
     recordButton.classList.remove("active");
   });
 
+  const LEGAL = {
+    impressum: `Angaben gemäß § 5 DDG (früher TMG)
+
+Nils Pocklitz
+Magdeburger Str. 5
+06484 Quedlinburg
+
+E-Mail: anomalie-aquatisch.5n@icloud.com
+
+Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV:
+Nils Pocklitz, Magdeburger Str. 5, 06484 Quedlinburg`,
+    datenschutz: `Datenschutzerklärung
+
+1. Verantwortlicher
+Nils Pocklitz
+Magdeburger Str. 5, 06484 Quedlinburg
+E-Mail: anomalie-aquatisch.5n@icloud.com
+
+2. Verarbeitete Daten und Zwecke
+Beim Aufruf können technische Zugriffsdaten anfallen (z. B. IP-Adresse, Zeitpunkt, angeforderte Ressource, User-Agent), soweit der Hosting-Anbieter diese in Server-Logs speichert. Zweck ist Auslieferung und Betrieb der Seite. Es werden keine Nutzerkonten geführt.
+
+In der Anwendung können Einstellungen lokal im Browser gespeichert werden (localStorage), z. B. gewähltes Audio-Bundle und Simulationsgeschwindigkeit. Audio- und MIDI-Aufnahmen entstehen lokal auf deinem Gerät und werden nicht auf unseren Server hochgeladen.
+
+3. Rechtsgrundlagen
+Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an stabilem Betrieb) sowie – soweit einschlägig – Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der angefragten Inhalte).
+
+4. Hosting
+Die Website wird über Netlify ausgeliefert. Dabei können technische Zugriffsdaten in Server-Logs anfallen. Es ist keine eigene Analytics-Einbindung vorgesehen.
+
+5. Externe Skripte / CDN
+Für die Klangerzeugung wird Tone.js über ein CDN (unpkg) geladen. Dabei kann eine Verbindung zum CDN-Anbieter entstehen; es gelten dessen Datenschutzbestimmungen.
+
+6. Speicherdauer
+Lokal gespeicherte Einstellungen bleiben auf deinem Gerät, bis du sie löschst. Serverseitige Speicherfristen richten sich nach dem Hosting-Anbieter.
+
+7. Deine Rechte
+Du hast nach DSGVO insbesondere Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit und Widerspruch sowie ein Beschwerderecht bei einer Aufsichtsbehörde.
+
+8. Kontakt zu Datenschutzfragen
+E-Mail: anomalie-aquatisch.5n@icloud.com`,
+  } as const;
+
+  type LegalTab = keyof typeof LEGAL;
+  const legalDialog = document.getElementById("legalDialog") as HTMLDialogElement | null;
+  const legalText = document.getElementById("legalDialogText");
+  const legalTitle = document.getElementById("legalDialogTitle");
+  const legalTabs = document.querySelectorAll<HTMLButtonElement>("[data-legal-tab]");
+
+  const showLegal = (tab: LegalTab): void => {
+    if (!legalDialog || !legalText || !legalTitle) return;
+    legalText.textContent = LEGAL[tab];
+    legalTitle.textContent = tab === "impressum" ? "Impressum" : "Datenschutz";
+    legalTabs.forEach((btn) => {
+      const active = btn.dataset.legalTab === tab;
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    if (!legalDialog.open) legalDialog.showModal();
+  };
+
+  document.getElementById("legalOpenImpressum")?.addEventListener("click", () => showLegal("impressum"));
+  document.getElementById("legalOpenDatenschutz")?.addEventListener("click", () => showLegal("datenschutz"));
+  document.getElementById("legalDialogClose")?.addEventListener("click", () => legalDialog?.close());
+  legalTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.legalTab;
+      if (tab === "impressum" || tab === "datenschutz") showLegal(tab);
+    });
+  });
+  legalDialog?.addEventListener("click", (ev) => {
+    if (ev.target === legalDialog) legalDialog.close();
+  });
+
+  const appsDialog = document.getElementById("appsDialog") as HTMLDialogElement | null;
+  document.getElementById("appsOpen")?.addEventListener("click", () => appsDialog?.showModal());
+  document.getElementById("appsDialogClose")?.addEventListener("click", () => appsDialog?.close());
+  appsDialog?.addEventListener("click", (ev) => {
+    if (ev.target === appsDialog) appsDialog.close();
+  });
+
   requestAnimationFrame(frame);
 }
 
